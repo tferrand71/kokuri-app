@@ -10,6 +10,7 @@ Tkinter n'aime qu'un seul thread : tout ce qui vient d'ailleurs (icône de notif
 """
 from __future__ import annotations
 
+import math
 import ctypes
 import logging
 import os
@@ -171,6 +172,21 @@ class KokuriWindow:
         w = self.px(width)
         return ImageTk.PhotoImage(im.resize((w, round(w * im.height / im.width)), Image.LANCZOS), master=self.root)
 
+    def _gear(self, size: int) -> ImageTk.PhotoImage:
+        """Engrenage dessiné en vectoriel, à la taille de l'écran (Tk 8.6 n'affiche pas les SVG)."""
+        n = self.px(size) * 8
+        mask, c = Image.new("L", (n, n)), n / 2
+        d = ImageDraw.Draw(mask)
+        at = lambda deg, r: (c + r * n * math.cos(math.radians(deg)), c + r * n * math.sin(math.radians(deg)))
+        for k in range(8):
+            d.polygon([at(k * 45 + a, r) for a, r in ((-15, .34), (-9, .49), (9, .49), (15, .34))], fill=255)
+        for r, fill in ((.37, 255), (.17, 0)):
+            d.ellipse((c - r * n, c - r * n, c + r * n, c + r * n), fill=fill)
+        im = Image.new("RGB", (n, n), FG)
+        im.putalpha(mask)
+        self.images["gear"] = ImageTk.PhotoImage(im.resize((n // 8, n // 8), Image.LANCZOS), master=self.root)
+        return self.images["gear"]
+
     def _shape(self, name: str, radius: int, fill: str, line: str, bottom: str = "", glow: str = "") -> str:
         """Rectangle arrondi étirable (image 9 cases) ; `bottom` : dégradé vertical, `glow` : lueur intérieure.
         Le redessiner met à jour les widgets existants."""
@@ -247,6 +263,7 @@ class KokuriWindow:
             s.map(n, background=[], foreground=[("disabled", MUTED)])
         s.configure("Primary.TButton", foreground=on, font=("Segoe UI Semibold", 10))
         s.configure("Danger.TButton", foreground=BAD)
+        s.configure("Icon.TButton", padding=self.px(8))
         for n, el, fg in (("Badge", "Badge", MUTED), ("On.Badge", "BadgeOn", on), ("Pause.Badge", "Badge", WARN),
                           ("Info.Badge", "Badge", self.accent2)):
             s.layout(f"{n}.TLabel", [(f"{el}.border", {"sticky": "nsew", "children": [
@@ -349,8 +366,8 @@ class KokuriWindow:
         top = tk.Frame(v, bg=BG)
         top.pack(fill="x", pady=(0, px(12)))
         tk.Label(top, image=self.icon, bg=BG, bd=0).pack(side="left", padx=(0, px(10)))
-        gear = self._button(top, "⚙", lambda: self.show("settings"))
-        gear.configure(width=2)
+        gear = self._button(top, "Paramètres", lambda: self.show("settings"), "Icon.TButton")
+        gear.configure(image=self._gear(18), compound="image")
         gear.pack(side="right", padx=(px(8), 0))
         t["badge"] = ttk.Label(top, style="Badge.TLabel")
         t["badge"].pack(side="right", padx=(px(8), 0))
@@ -699,7 +716,9 @@ class KokuriWindow:
         if hasattr(api, "leave"):
             self._button(bar, "Poser des congés…", self.leave_days).pack(side="left", padx=(0, px(8)))
         self._button(bar, "Importer CSV / .ics…", self.import_file).pack(side="left")
-        self._button(bar, "Exporter CSV", self.export_csv, "Primary.TButton").pack(side="right")
+        self._menu_button(bar, "Exporter ▾", [("Tableau Excel", lambda: self.export("xlsx")),
+                                              (f"Fichier CSV, à réimporter dans {APP_TITLE}", lambda: self.export("csv"))],
+                          "Primary.TButton").pack(side="right")
 
         box = ttk.Frame(v, style="Card.TFrame", padding=px(10))
         box.pack(fill="both", expand=True)
@@ -782,13 +801,19 @@ class KokuriWindow:
                 f", {r['skipped']} ignoré(s) ({r['errors'][0]})" if r["skipped"] else ""))
             self.load_history()
 
-    def export_csv(self):
-        key = self._month_key()
-        path = filedialog.asksaveasfilename(parent=self.root, title="Exporter en CSV", defaultextension=".csv",
-                                            initialfile=f"pointage_{key or 'complet'}.csv", filetypes=[("CSV", "*.csv")])
-        if path:
-            Path(path).write_bytes(api.export_csv(self.st, key))
-            self.toast("Export terminé")
+    def export(self, kind: str):
+        key, name = self._month_key(), {"xlsx": "Classeur Excel", "csv": "CSV"}[kind]
+        path = filedialog.asksaveasfilename(parent=self.root, title="Exporter", defaultextension=f".{kind}",
+                                            initialfile=f"pointage_{key or 'complet'}.{kind}", filetypes=[(name, f"*.{kind}")])
+        if not path:
+            return
+        data = api.export_csv(self.st, key) if kind == "csv" else \
+            api.export_xlsx(self.st, key, accent=self.accent, on_accent=on_accent(self.accent))
+        try:
+            Path(path).write_bytes(data)
+        except PermissionError:
+            raise api.ApiError("Impossible d'écrire ce fichier. S'il est ouvert dans Excel, fermez-le puis réessayez.") from None
+        self.toast("Export terminé")
 
     # -- réglages ---------------------------------------------------------------------------- #
     def _build_settings(self) -> tk.Frame:

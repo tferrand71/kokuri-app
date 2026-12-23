@@ -8,9 +8,11 @@ import io
 import json
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 import shutil
 import atexit
-from datetime import date, datetime
+from datetime import date, datetime, time
 from pathlib import Path
 
 import pointage_api as api
@@ -264,6 +266,36 @@ def test_mise_a_jour_au_bon_moment():
     st2 = Store(st.dir)                                         # relance après l'installation
     st2.on_start(at(14, 1))
     assert st2.get(JEUDI) == avant
+
+
+def test_export_excel():
+    """Les résultats écrits dans le classeur sont ceux de Kokuri, au mois comme sur tout l'historique."""
+    st, now = fresh(), datetime(2026, 12, 23, 12)
+    st.set_day(date(2026, 11, 30), {"arrivee": time(8), "pause": time(12), "reprise": time(13), "depart": time(17)})
+    st.set_day(date(2026, 12, 10), {"arrivee": time(8), "depart": time(17)}, pauses=[(time(15), time(15, 20))])
+    st.set_type(date(2026, 12, 11), "conge")
+    st.set_day(date(2026, 12, 23), {"arrivee": time(9)})
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+
+    def feuille(data, n=1):
+        z = zipfile.ZipFile(io.BytesIO(data))
+        strings = ["".join(x.itertext()) for x in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns)]
+        return {c.get("r"): strings[int(v.text)] if c.get("t") == "s" else v.text
+                for c in ET.fromstring(z.read(f"xl/worksheets/sheet{n}.xml")).iterfind(".//m:c", ns)
+                if (v := c.find("m:v", ns)) is not None}
+
+    d, (w, t) = feuille(api.export_xlsx(st, "2026-12", now)), st.period(st.month_days(date(2026, 12, 1)), now)
+    assert d["B2"] == "Décembre 2026" and abs(float(d["B6"]) * 86400 - w) < 1 and abs(float(d["D6"]) * 86400 - t) < 1
+    assert d["F6"] == api.fmt_signed(w - t).replace("h", ":") and d["J6"] == "1 congé" and "Pause non pointée" in d.values()
+    s = feuille(api.export_xlsx(st, None, now))
+    assert (s["B9"], s["B10"], s["B11"]) == ("Novembre 2026", "Décembre 2026", "Total")
+    assert abs(float(s["D11"]) * 86400 - w - 8 * 3600) < 1 and s["D6"] == api.fmt_signed(st.balance(now)[0]).replace("h", ":")
+    assert feuille(api.export_xlsx(Store(tempfile.mkdtemp()), None, now))["B9"] == "Décembre 2026"      # historique vide
+    try:
+        api.export_xlsx(st, "2026-13")
+        raise AssertionError("mois accepté")
+    except api.ApiError:
+        pass
 
 
 if __name__ == "__main__":
