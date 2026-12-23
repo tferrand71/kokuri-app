@@ -18,6 +18,7 @@ from pathlib import Path
 from pointage_core import (DAY_TYPES, SLOTS, Store, fmt_dur, fmt_hms, fmt_pauses,
                            fmt_signed, fmt_signed_minutes, parse_date, parse_pauses,
                            parse_signed_minutes, parse_time)
+from pointage_update import VERSION, available
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
@@ -251,6 +252,22 @@ def paste(st: Store, p: dict) -> dict:
     return {"count": len(days)}
 
 
+def leave(st: Store, p: dict) -> dict:
+    """Pose des congés sur start..end (jours ouvrés, hors fériés et jours déjà pointés au bureau).
+    Payés comme une journée de bureau (heures contractuelles), voir Store._paid_hours."""
+    d0, d1 = _date(p, "start"), _date(p, "end")
+    if d1 < d0:
+        raise ApiError("La date de fin doit être après la date de début.")
+    days = [d0 + timedelta(days=i) for i in range((d1 - d0).days + 1)]
+    days = [d for d in days if d.weekday() in st.cfg["work_days"] and not st.is_holiday(d) and not st.counted(d)]
+    if not days:
+        raise ApiError("Aucun jour ouvré à poser sur cette période.")
+    st.snapshot()
+    for d in days:
+        st.set_type(d, "conge")
+    return {"count": len(days)}
+
+
 def import_csv(st: Store, p: dict) -> dict:
     """Importe un CSV exporté par Pointage / ShadowTick (colonnes Date, Statut, 4 pointages, Autres pauses).
     Les jours déjà pointés ne sont écrasés qu'avec confirm=true (« Annuler » permet de revenir en arrière)."""
@@ -319,6 +336,31 @@ def _salary(v: str) -> float:
     return n
 
 
+def _changes_parse(v: str) -> list:
+    """« 01/01/2027 salaire=2600 ; 01/06/2027 smic=12,8 pct=100 » -> liste de dicts."""
+    out = []
+    for part in filter(None, (p.strip() for p in v.split(";"))):
+        day, *tok = part.split()
+        ch = {"from": parse_date(day).isoformat()}
+        for t in tok:
+            k, _, val = t.partition("=")
+            if k not in PAY_KEYS or not val:
+                raise ValueError(f"« {t} » (attendu salaire=…, smic=… ou pct=…)")
+            ch[PAY_KEYS[k]] = _salary(val)
+        if len(ch) == 1:
+            raise ValueError(f"« {part} » : il manque salaire=…, smic=… ou pct=…")
+        out.append(ch)
+    return sorted(out, key=lambda c: c["from"])
+
+
+PAY_KEYS = {"salaire": "salary", "smic": "smic", "pct": "percent"}
+
+
+def _changes_fmt(v) -> str:
+    return " ; ".join(" ".join([f"{date.fromisoformat(c['from']):%d/%m/%Y}"]
+                               + [f"{k}={_money(c[x])}" for k, x in PAY_KEYS.items() if x in c]) for c in v or [])
+
+
 def _g(v) -> str:
     return f"{float(v):g}"
 
@@ -354,6 +396,8 @@ SETTINGS = [  # (clé, libellé, groupe, type de champ, texte -> valeur, valeur 
      parse_signed_minutes, lambda m: fmt_signed_minutes(int(m))),
     ("monthly_salary", "Salaire brut mensuel (€), vide = calcul au SMIC", "Rémunération", "number", _salary,
      lambda v: _money(v) if v else ""),
+    ("pay_changes", "Évolutions prévues, ex. 01/03/2027 salaire=2600 (ou smic=, pct= ; séparées par « ; »)", "Rémunération",
+     "text", _changes_parse, _changes_fmt),
     ("smic_hourly", "SMIC horaire brut (€)", "Rémunération", "number", _num, _g),
     ("pay_percent", "% du SMIC perçu", "Rémunération", "number", _num, _g),
     ("legal_weekly_hours", "Seuil légal hebdomadaire (heures)", "Rémunération", "number", _num, _g),
@@ -364,6 +408,8 @@ SETTINGS = [  # (clé, libellé, groupe, type de champ, texte -> valeur, valeur 
     ("cheer_pause", "Notification : pause", "Personnalisation", "text", _msg, str),
     ("cheer_reprise", "Notification : reprise", "Personnalisation", "text", _msg, str),
     ("cheer_depart", "Notification : départ", "Personnalisation", "text", _msg, str),
+    ("update_check", "Mettre à jour automatiquement (une connexion par jour à GitHub)", "Mises à jour",
+     "check", lambda v: v == "1", lambda v: "1" if v else "0"),
 ]
 
 
@@ -371,7 +417,7 @@ def settings_get(st: Store, p: dict | None = None) -> dict:
     c = st.cfg
     return {"fields": [{"key": k, "label": label, "group": g, "kind": kind, "value": fmt(c.get(k, 0))}
                        for k, label, g, kind, _, fmt in SETTINGS],
-            "smic_updated": c.get("smic_updated", "")}
+            "smic_updated": c.get("smic_updated", ""), "version": VERSION, "update": available(c)}
 
 
 def settings_set(st: Store, p: dict) -> dict:

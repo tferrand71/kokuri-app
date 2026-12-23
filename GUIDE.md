@@ -43,7 +43,7 @@ Ensuite, travaillez comme d'habitude. Pensez seulement à verrouiller votre PC e
 
 | Élément | Règle |
 |---|---|
-| **Arrivée** | La première ouverture de session ou le premier déverrouillage de la journée |
+| **Arrivée** | La première ouverture de session ou le premier déverrouillage de la journée, même si Kokuri démarre un peu après |
 | **Pause** | Un verrouillage entre 11 h 30 et 13 h 30, d'au moins 10 minutes |
 | **Reprise** | Le déverrouillage qui suit. Plusieurs allers-retours à midi comptent comme une seule pause |
 | **Départ** | Le dernier verrouillage après 16 h 30, ou l'arrêt du PC |
@@ -83,6 +83,8 @@ Le bouton <kbd>Statut</kbd> change le type de la journée, ou de toute la semain
 
 Hors bureau, la journée ne compte pas dans vos soldes. Elle reste payée aux heures du contrat dans l'estimation du brut.
 
+Pour des congés, ouvrez les archives et cliquez sur <kbd>Poser des congés…</kbd> : indiquez le premier et le dernier jour. Les week-ends, les jours fériés et les jours déjà pointés sont laissés de côté.
+
 Pour un autre jour, passez par les archives. Si la date n'y figure pas encore, cliquez sur <kbd>Ajouter un jour…</kbd>
 
 <a id="importer"></a>
@@ -111,8 +113,9 @@ Cliquez sur la roue dentée. Pensez à <kbd>Enregistrer</kbd> avant de quitter l
 |---|---|
 | **Pointage** | La plage de midi, l'heure de départ, la durée minimale d'une pause |
 | **Temps de travail** | Votre base hebdomadaire, 39 h au départ, et un solde de départ si vous aviez déjà des heures en plus ou en moins |
-| **Rémunération** | Votre salaire brut mensuel, ou le SMIC horaire et le pourcentage perçu |
+| **Rémunération** | Votre salaire brut mensuel, ou le SMIC horaire et le pourcentage perçu. Une évolution s'écrit avec sa date : `01/03/2027 salaire=2600` |
 | **Apparence** | La couleur d'accent et le texte des notifications |
+| **Mises à jour** | La mise à jour automatique, désactivée au départ |
 
 > **À faire dès le premier jour :** si vous n'êtes pas à 39 h, changez la base hebdomadaire. Tous les soldes en dépendent.
 
@@ -122,7 +125,13 @@ Cliquez sur la roue dentée. Pensez à <kbd>Enregistrer</kbd> avant de quitter l
 
 ## Mettre à jour, désinstaller
 
-### Installer une nouvelle version
+### Automatiquement
+
+Dans les Réglages, cochez « Mettre à jour automatiquement ». Kokuri vérifie une fois par jour, installe la nouvelle version quand sa fenêtre est fermée, puis se relance en moins d'une minute. Vos pointages ne changent pas.
+
+Si l'installation échoue, l'ancienne version revient et Kokuri vous prévient.
+
+### À la main
 
 Quittez Kokuri d'un clic droit sur le réveil, puis ouvrez le nouveau `Kokuri.msi`. Vos pointages sont conservés.
 

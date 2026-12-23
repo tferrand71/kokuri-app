@@ -31,12 +31,14 @@ Kokuri note tout seul vos heures de travail : il repère l'ouverture, le verroui
 |:-:|---|---|
 | ⏱️ | **Pointage automatique** | Arrivée, pause, reprise et départ détectés sans rien faire |
 | 📊 | **Soldes en direct** | Jour, semaine, mois et solde cumulé |
+| 🌴 | **Congés** | Posés d'un coup sur toute une période |
+| 🔄 | **Mises à jour** | Installées toutes seules, si vous activez l'option |
 | 📅 | **Import de calendrier** | Fichiers `.ics` et CSV |
 | 🗂️ | **Archives complètes** | Correction d'un jour, copie sur une période, export CSV |
 | 🎨 | **Personnalisable** | Couleur d'accent et messages de notification |
 | 💶 | **Gain estimé** | Selon votre salaire brut mensuel, ou le SMIC |
 | 🔔 | **Notifications** | À chaque pointage |
-| 🔒 | **Vie privée** | Tout reste sur votre PC, aucune connexion Internet |
+| 🔒 | **Vie privée** | Vos pointages restent sur votre PC, sans connexion Internet par défaut |
 
 ## 🖼️ Aperçu
 
@@ -102,7 +104,7 @@ Ces horaires se changent dans les Réglages.
 ## 🔒 Vie privée
 
 - Vos données restent dans `%APPDATA%\Kokuri`, avec une sauvegarde pour chacun des 7 derniers jours d'utilisation.
-- Aucune connexion Internet.
+- Aucune connexion Internet par défaut. Si vous activez la mise à jour automatique, Kokuri interroge GitHub une fois par jour.
 - Ni compte, ni publicité, ni mesure d'audience.
 
 Le détail est dans les [conditions d'utilisation et de confidentialité](CONDITIONS.pdf).

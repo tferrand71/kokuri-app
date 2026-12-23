@@ -33,6 +33,7 @@ from PIL import Image
 from pystray._util import win32
 
 import pointage_api as api
+import pointage_update
 from pointage_core import DAY_TYPES, SLOTS, Store, app_dir, fmt_dur
 from pointage_ui import APP_TITLE, IMG_DIR, KokuriWindow, load_icon
 
@@ -50,6 +51,15 @@ def launch_command() -> str:
     pyw = Path(sys.executable).with_name("pythonw.exe")
     exe = pyw if pyw.exists() else Path(sys.executable)
     return f'"{exe}" "{Path(__file__).resolve()}"'
+
+
+def installed_by_msi() -> bool:
+    """Vrai si l'on tourne depuis le dossier de l'installateur (et non depuis le code source)."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Pointage") as k:
+            return Path(winreg.QueryValueEx(k, "Folder")[0]) == Path(__file__).resolve().parents[1]
+    except OSError:
+        return False
 
 
 def autostart_enabled() -> bool:
@@ -261,6 +271,47 @@ class App:
             except Exception:
                 log.exception("heartbeat")
 
+    # -- mise à jour automatique ----------------------------------------------- #
+    def _update_loop(self):
+        while not self.stop_evt.wait(60):
+            try:
+                self._update(datetime.now())
+            except Exception:
+                log.exception("mise à jour")
+
+    def _update(self, now: datetime):
+        st, upd = self.store, pointage_update
+        upd.check(st, now)
+        new = upd.available(st.cfg)
+        if not new:
+            return
+        ver, failed = new["version"], None
+        if st.cfg.get("update_tried") == ver:       # déjà tentée, et on tourne encore sur l'ancienne
+            failed = "n'a pas pu s'installer"
+        elif not installed_by_msi():
+            failed = "est disponible"
+        elif not upd.safe_moment(st, now) or desktop_locked():
+            return
+        else:
+            try:
+                msi = upd.download(new, st.dir / "maj")
+            except ValueError as ex:
+                log.error("mise à jour refusée : %s", ex)
+                failed = "n'a pas pu être vérifiée"
+            else:
+                self.window.post(lambda: self._install(msi, ver))
+        if failed and upd.once(st, "update_told", ver):
+            self._notify(f"La version {ver} {failed}. Vous pouvez la télécharger depuis les Réglages.")
+
+    def _install(self, msi: Path, ver: str):
+        """Dans le thread de la fenêtre : on n'interrompt pas quelqu'un qui s'en sert, nouvel essai dans une minute."""
+        if self.window.root.state() != "withdrawn" or not pointage_update.safe_moment(self.store, datetime.now()):
+            return
+        if pointage_update.once(self.store, "update_tried", ver):       # une seule tentative par version
+            log.info("Installation de la version %s", ver)
+            pointage_update.install(msi, launch_command(), autostart_enabled())
+            self.quit()
+
     def _notify(self, msg: str):
         """Vraie notification Windows (toast, centre de notifications) ; repli sur la bulle pystray."""
         try:
@@ -325,8 +376,13 @@ class App:
 
     def run(self):
         self.store.on_start(datetime.now())
+        if self.store.cfg.get("update_tried") == pointage_update.VERSION:
+            pointage_update.clean(self.store.dir / "maj")
+            if pointage_update.once(self.store, "update_told", pointage_update.VERSION):
+                self._notify(f"{APP_TITLE} a été mis à jour : version {pointage_update.VERSION}.")
         self.listener.start()
         threading.Thread(target=self._heartbeat_loop, name="Heartbeat", daemon=True).start()
+        threading.Thread(target=self._update_loop, name="Update", daemon=True).start()
         self.icon.run_detached()                    # l'icône a son propre thread, la fenêtre garde le principal
         self.window.run()                           # bloque jusqu'à « Quitter »
         self.stop_evt.set()

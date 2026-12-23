@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="Kokuri" Manufacturer="Kokuri" Version="3.4.0" Language="1036" Codepage="1252"
+  <Product Id="*" Name="Kokuri" Manufacturer="Kokuri" Version="3.5.0" Language="1036" Codepage="1252"
            UpgradeCode="7B0C2E4A-5D1F-4C8E-9A37-2F6B1D9E4C51">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
     <MajorUpgrade DowngradeErrorMessage="Une version plus récente de Kokuri est déjà installée." />

@@ -1,7 +1,7 @@
 ﻿# Fabrique dist\Kokuri-Setup.exe (IExpress, intégré à Windows) : Python officiel + scripts, installation sans droits admin.
-# Réutilise ..\pointage\make-portable.py. L'identifiant interne reste "Pointage" (démarrage automatique).
+# L'identifiant interne reste "Pointage" (démarrage automatique).
 $ErrorActionPreference = "Stop"
-$p = Join-Path $PSScriptRoot "..\pointage"
+$p = $PSScriptRoot
 & "$p\.venv\Scripts\python.exe" "$p\make-portable.py" $PSScriptRoot Pointage Kokuri
 if ($LASTEXITCODE) { throw "make-portable a échoué" }
 $work = Join-Path $env:TEMP "kokuri-setup"

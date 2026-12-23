@@ -1,8 +1,9 @@
-﻿# Fabrique dist\Kokuri.msi (WiX 3, dossier Documents\wix314). Lancer make-kokuri-setup.ps1 avant (il prépare le contenu).
+﻿# Fabrique dist\Kokuri.msi (WiX 3.14, dossier .outils\wix). Lancer make-kokuri-setup.ps1 avant (il prépare le contenu).
 $ErrorActionPreference = "Stop"
-$wix = Join-Path $PSScriptRoot "..\wix314\bin"
+$wix = Join-Path $PSScriptRoot ".outils\wix"
+if (-not (Test-Path $wix)) { $wix = Join-Path $env:WIX "bin" }          # WiX installé sur la machine (GitHub Actions)
 Set-Location $PSScriptRoot
-& "$PSScriptRoot\..\pointage\.venv\Scripts\python.exe" -B make-msi-ui.py          # images de la fenêtre d'installation
+& "$PSScriptRoot\.venv\Scripts\python.exe" -B make-msi-ui.py          # images de la fenêtre d'installation
 if ($LASTEXITCODE) { throw "make-msi-ui a échoué" }
 $pay = (Resolve-Path "$env:TEMP\Pointage-Portable\payload").ProviderPath
 # GPL-3.0 : la licence et le code source accompagnent le logiciel.
@@ -13,8 +14,6 @@ foreach ($f in (git -c core.quotepath=off ls-files -co --exclude-standard)) {
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     Copy-Item $f $to
 }
-$head = "# SPDX-License-Identifier: GPL-3.0-only`n# Copyright (C) 2026 l'auteur de Kokuri. Logiciel libre, sans garantie : voir LICENSE.`n"
-[IO.File]::WriteAllText("$pay\sources\make-portable.py", $head + [IO.File]::ReadAllText((Resolve-Path ..\pointage\make-portable.py).ProviderPath))
 Set-Location (Join-Path $PSScriptRoot "msi")
 Get-ChildItem $pay -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 & "$wix\heat.exe" dir $pay -nologo -cg Files -dr INSTALLDIR -srd -sreg -ag -var var.Payload -out files.wxs

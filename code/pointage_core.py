@@ -51,10 +51,12 @@ DEFAULT_CONFIG = {
     "smic_updated": "2026-01-01",    # date de dernière vérification du SMIC (rappel annuel)
     "pay_percent": 100,              # % du SMIC perçu (ex. apprenti/alternant)
     "monthly_salary": 0,             # salaire brut mensuel de base ; 0 = calcul au SMIC
+    "pay_changes": [],               # évolutions prévues : [{"from": "2027-01-01", "salary": 2600}] (ou smic, percent)
     "legal_weekly_hours": 35,        # seuil légal : au-delà = heures majorées
     "overtime_majoration_percent": 25,  # majoration des heures entre le seuil légal et la base contractuelle
     **{"cheer_" + k: v for k, v in SLOT_CHEERS.items()},   # messages de notification
     "accent": "#3b82f6",             # couleur d'accent de l'interface
+    "update_check": False,           # mise à jour automatique par Internet (pointage_update), à activer soi-même
 }
 
 log = logging.getLogger("pointage")
@@ -74,6 +76,31 @@ def app_dir() -> Path:
             return old                          # dossier occupé : on garde l'ancien, nouvel essai au prochain lancement
     p.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def session_logon_time():
+    """Heure d'ouverture de la session Windows courante (None si indisponible)."""
+    try:
+        import ctypes
+        from ctypes import wintypes as w
+        class WTSINFOW(ctypes.Structure):
+            _fields_ = [("State", w.DWORD), ("SessionId", w.DWORD)] + \
+                [(n, w.DWORD) for n in ("InB", "OutB", "InF", "OutF", "InC", "OutC")] + \
+                [("WinStationName", w.WCHAR * 32), ("Domain", w.WCHAR * 17), ("UserName", w.WCHAR * 21),
+                 ("ConnectTime", ctypes.c_int64), ("DisconnectTime", ctypes.c_int64),
+                 ("LastInputTime", ctypes.c_int64), ("LogonTime", ctypes.c_int64), ("CurrentTime", ctypes.c_int64)]
+        buf, n = ctypes.c_void_p(), w.DWORD()
+        wts = ctypes.windll.wtsapi32
+        wts.WTSQuerySessionInformationW.argtypes = [w.HANDLE, w.DWORD, w.DWORD, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(w.DWORD)]
+        if not wts.WTSQuerySessionInformationW(None, 0xFFFFFFFF, 24, ctypes.byref(buf), ctypes.byref(n)):
+            return None
+        try:
+            t = ctypes.cast(buf, ctypes.POINTER(WTSINFOW)).contents.LogonTime
+        finally:
+            wts.WTSFreeMemory(buf)
+        return datetime.fromtimestamp((t - 116444736000000000) / 1e7) if t else None  # FILETIME -> local
+    except Exception:
+        return None
 
 
 def parse_time(text: str) -> time:
@@ -224,7 +251,7 @@ class Store:
     def _load(self):
         if self.cfg_path.exists():
             try:
-                self.cfg.update(json.loads(self.cfg_path.read_text("utf-8")))
+                self.cfg.update(json.loads(self.cfg_path.read_text("utf-8-sig")))
             except Exception:
                 log.exception("config.json illisible, valeurs par défaut")
         else:
@@ -428,7 +455,10 @@ class Store:
             self.locked = False
             rec = self._rec(now.date())
             if not rec or not rec["arrivee"]:
-                self.set_slot(now.date(), "arrivee", now, "auto")
+                # Lancement tardif (file de démarrage Windows) : arrivée = ouverture de session.
+                lt = session_logon_time()
+                arr = lt if lt and lt.date() == now.date() and lt < now else now
+                self.set_slot(now.date(), "arrivee", arr, "auto")
             elif rec["pause"] and not rec["reprise"]:
                 if now - _dt(now.date(), rec["pause"]) >= self._min_pause():
                     self.set_slot(now.date(), "reprise", now, "auto")
@@ -596,18 +626,26 @@ class Store:
             return self.daily_seconds()      # en cours / formation / congé / férié : payé pareil
         return 0
 
-    def hourly_rate(self) -> float:
-        """Taux horaire brut : % du SMIC, ou salaire mensuel ramené à l'heure s'il est renseigné. Le salaire
+    def _pay_at(self, day: date) -> tuple[float, float, float]:
+        """(SMIC horaire, % perçu, salaire mensuel) ce jour-là : réglages de base, puis évolutions prévues déjà en vigueur."""
+        smic, pct, salary = (float(self.cfg.get(k) or 0) for k in ("smic_hourly", "pay_percent", "monthly_salary"))
+        for ch in sorted(self.cfg.get("pay_changes") or [], key=lambda c: c["from"]):
+            if date.fromisoformat(ch["from"]) <= day:
+                smic, pct, salary = ch.get("smic", smic), ch.get("percent", pct), ch.get("salary", salary)
+        return float(smic), float(pct), float(salary)
+
+    def hourly_rate(self, day: date | None = None) -> float:
+        """Taux horaire brut du jour : % du SMIC, ou salaire mensuel ramené à l'heure s'il est renseigné. Le salaire
         couvre toute la base hebdo : ses heures au-delà du seuil légal comptent avec leur majoration."""
-        salary = float(self.cfg.get("monthly_salary") or 0)
+        smic, pct, salary = self._pay_at(day or date.today())
         if salary <= 0:
-            return float(self.cfg["smic_hourly"]) * float(self.cfg["pay_percent"]) / 100
+            return smic * pct / 100
         base, legal = float(self.cfg["weekly_hours"]), float(self.cfg["legal_weekly_hours"])
         paid = min(base, legal) + max(0, base - legal) * (1 + float(self.cfg["overtime_majoration_percent"]) / 100)
         return salary * 12 / 52 / paid if paid > 0 else 0.0
 
     def earnings(self, days: list[date], now: datetime) -> float:
-        """Gain brut (€) sur les jours donnés : hourly_rate() x heures, avec
+        """Gain brut (€) sur les jours donnés : hourly_rate(jour) x heures, avec
         majoration des heures hebdo au-delà du seuil légal (35h) jusqu'à la
         base contractuelle (weekly_hours, ex. 39h). Les jours « En cours »/
         « Formation » comptent pour leurs heures contractuelles (payés pareil,
@@ -617,8 +655,7 @@ class Store:
         ponytail: les heures au-delà de weekly_hours sont payées au même taux
         majoré (pas de 2e palier à +50%) — à ajuster si un jour ça s'applique.
         """
-        rate = self.hourly_rate()
-        majo_rate = rate * (1 + float(self.cfg["overtime_majoration_percent"]) / 100)
+        majo = 1 + float(self.cfg["overtime_majoration_percent"]) / 100
         legal_cap = float(self.cfg["legal_weekly_hours"]) * 3600
         contract_cap = float(self.cfg["weekly_hours"]) * 3600
         wanted = set(days)
@@ -636,7 +673,7 @@ class Store:
                     base_s = max(0, min(running, legal_cap) - before)
                     majo_s = max(0, min(running, contract_cap) - max(before, legal_cap))
                     over_s = max(0, running - max(before, contract_cap))
-                    total += (base_s * rate + (majo_s + over_s) * majo_rate) / 3600
+                    total += (base_s + (majo_s + over_s) * majo) * self.hourly_rate(day) / 3600
         return total
 
     def reminders(self, now: datetime) -> list[str]:
@@ -662,7 +699,7 @@ class Store:
                 upd = date.fromisoformat(str(self.cfg.get("smic_updated", "")))
             except ValueError:
                 upd = date(1970, 1, 1)
-            if upd.year < today.year and not float(self.cfg.get("monthly_salary") or 0):
+            if upd.year < today.year and self._pay_at(today)[2] <= 0:
                 once(("smic", today.year), f"Pensez à vérifier le SMIC horaire (dernière mise à jour "
                                            f"{upd:%d/%m/%Y}) dans Paramètres.")
         return msgs

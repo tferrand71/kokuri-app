@@ -3,6 +3,8 @@
 """Tests de l'API de Pointage (modèle de vue, actions).
 Lance : py test_api.py   (ou : pytest test_api.py)
 """
+import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -12,6 +14,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pointage_api as api
+import pointage_update as maj
 from pointage_core import Store
 
 JEUDI = date(2026, 12, 10)
@@ -171,6 +174,96 @@ def test_import_ics_jours_de_cours():
     assert st.get(date(2026, 12, 8))["type"] == "cours" and st.get(date(2026, 12, 7))["type"] == "bureau"
     assert api.undo(st)["ok"] and st.all_days() == [date(2026, 12, 7)]
     raises(api.import_csv, st, {"csv": "BEGIN:VCALENDAR\nEND:VCALENDAR\n"})
+
+
+def test_poser_conges():
+    st = fresh()
+    r = api.leave(st, {"start": "2026-12-21", "end": "2026-12-27"})       # lun-dim, Noël = vendredi 25 férié
+    assert r["count"] == 4 and st.get(date(2026, 12, 22))["type"] == "conge"
+    assert st.get(date(2026, 12, 25))["type"] == "bureau" and st.get(date(2026, 12, 26))["type"] == "bureau"
+    assert st._paid_hours(date(2026, 12, 22), at(20)) == st.daily_seconds()   # payé comme au bureau
+    raises(api.leave, st, {"start": "2026-12-26", "end": "2026-12-27"})
+
+
+def test_evolutions_de_salaire():
+    st = fresh()
+    st.cfg.update(weekly_hours=35, monthly_salary=2500)
+    txt = "01/03/2027 salaire=2600 ; 01/06/2027 salaire=0 smic=13 pct=90"
+    api.settings_set(st, {"values": {"pay_changes": txt}})
+    h = 35 * 52 / 12
+    for d, attendu in ((date(2027, 2, 28), 2500 / h), (date(2027, 3, 1), 2600 / h), (date(2027, 6, 1), 13 * .9)):
+        assert abs(st.hourly_rate(d) - attendu) < 1e-9, d
+    f = next(f for f in api.settings_get(st)["fields"] if f["key"] == "pay_changes")
+    assert api._changes_parse(f["value"]) == st.cfg["pay_changes"] and f["value"].startswith("01/03/2027 salaire=2600")
+    for faux in ("01/03/2027", "01/03/2027 prime=3", "32/01/2027 smic=12", "01/03/2027 smic=abc"):
+        raises(api.settings_set, st, {"values": {"pay_changes": faux}})
+    assert len(st.cfg["pay_changes"]) == 2
+
+
+def test_mise_a_jour_desactivee_par_defaut():
+    def interdit():
+        raise AssertionError("connexion alors que l'option est désactivée")
+    st = fresh()
+    maj._retry = datetime.min
+    assert st.cfg["update_check"] is False and maj.check(st, at(9), interdit) is None
+    assert maj._retry == datetime.min and api.settings_get(st)["update"] is None
+
+
+def test_mise_a_jour_recherche():
+    st, appels = fresh(), []
+    def rep(ver, page="https://github.com/x"):
+        return lambda: (appels.append(ver), {"version": ver, "page": page, "msi": "", "sha256": ""})[1]
+    def panne():
+        appels.append("panne")
+        raise OSError("hors ligne")
+    dispo = lambda: (api.settings_get(st)["update"] or {}).get("version")
+    maj._retry = datetime.min
+    api.settings_set(st, {"values": {"update_check": "1"}})
+    maj.check(st, at(9), panne)
+    maj.check(st, at(9, 30), panne)
+    assert len(appels) == 1 and dispo() is None                 # un essai par heure
+    maj.check(st, at(11), rep("99.0"))
+    maj.check(st, at(15), rep("99.0"))
+    assert len(appels) == 2 and dispo() == "99.0"               # une seule fois par jour
+    for j, r in ((11, rep(maj.VERSION)), (12, rep("100", "file:///c:/x.exe"))):
+        maj.check(st, datetime(2026, 12, j, 9), r)
+        assert dispo() is None
+    maj.check(st, datetime(2026, 12, 13, 9), rep("..\\x"))
+    assert dispo() is None and maj._key("2.10") > maj._key("2.9") and maj._key("v2.4") == maj._key("2.4.0")
+    api.settings_set(st, {"values": {"update_check": "0"}})
+    st.cfg["update_latest"] = rep("99.0")()
+    assert dispo() is None                                      # option coupée : plus rien
+
+
+def test_mise_a_jour_telechargement_verifie():
+    data, dossier, lus = b"installateur", fresh().dir / "maj", []
+    bon = {"version": "99.0", "msi": "https://github.com/x/Kokuri.msi", "sha256": hashlib.sha256(data).hexdigest()}
+    ouvre = lambda url, timeout: (lus.append(url), io.BytesIO(data))[1]
+    p = maj.download(bon, dossier, ouvre)
+    assert p.read_bytes() == data and maj.download(bon, dossier, ouvre) == p and len(lus) == 1        # pas retéléchargé
+    for faux in ({"sha256": "0" * 64}, {"sha256": ""}, {"msi": "https://ailleurs.example/Kokuri.msi"}, {"version": "../x"}):
+        try:
+            maj.download({**bon, **faux}, dossier, ouvre)
+        except ValueError:
+            continue
+        raise AssertionError(faux)
+    maj.clean(dossier)
+    assert not dossier.exists()
+
+
+def test_mise_a_jour_au_bon_moment():
+    st = fresh()
+    assert not maj.safe_moment(st, at(8))                       # arrivée pas encore pointée
+    st.on_start(at(8))
+    assert maj.safe_moment(st, at(9))
+    st.on_lock(at(12))
+    assert not maj.safe_moment(st, at(12, 30))                  # verrouillé, pause en cours
+    st.on_unlock(at(13))
+    avant = st.get(JEUDI)
+    assert maj.safe_moment(st, at(14))
+    st2 = Store(st.dir)                                         # relance après l'installation
+    st2.on_start(at(14, 1))
+    assert st2.get(JEUDI) == avant
 
 
 if __name__ == "__main__":

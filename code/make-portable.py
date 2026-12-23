@@ -2,7 +2,7 @@
 # Copyright (C) 2026 l'auteur de Kokuri. Logiciel libre, sans garantie : voir LICENSE.
 """make-portable.py - Paquet autonome SANS exe : Python embarqué (signé PSF) + libs + code source + install.ps1.
     python make-portable.py <dossier_source> <AppId> <Titre>   ->  portable/<AppId>-Portable.zip
-Nécessite portable/dl/embed.zip (python-3.12.x-embed-amd64.zip) et le venv du projet source pour les libs."""
+Nécessite portable/dl/embed.zip (python-3.12.x-embed-amd64.zip) et un .venv ici (requirements.txt) pour les libs."""
 import py_compile, shutil, sys, tempfile, zipfile
 from pathlib import Path
 
@@ -49,7 +49,7 @@ if (src / "pointage_ui.py").exists():          # fenêtre Tkinter (Tempo) : abse
         shutil.copytree(base / "tcl" / d, pay / "python" / "tcl" / d, ignore=shutil.ignore_patterns("tzdata", "demos"))
 shutil.copy2(src / "pointage.ico", app)
 if (src / "CONDITIONS.txt").exists():
-    pdf = src / "CONDITIONS.pdf"                # Kokuri livre le PDF, ShadowTick le texte
+    pdf = src / "CONDITIONS.pdf"
     shutil.copy2(pdf if pdf.exists() else src / "CONDITIONS.txt", app)
     lic = pay / "licences"                      # exigées par les licences des composants redistribués
     for info in site.glob("*.dist-info"):
