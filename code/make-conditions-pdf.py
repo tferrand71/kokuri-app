@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 l'auteur de Kokuri. Logiciel libre, sans garantie : voir LICENSE.
-"""CONDITIONS.txt -> CONDITIONS.pdf et LICENSE -> LICENSE.pdf, avec Microsoft Edge. À relancer après chaque changement du texte."""
+"""CONDITIONS.txt -> CONDITIONS.pdf, avec Microsoft Edge. À relancer après chaque changement du texte."""
 import base64, re, subprocess, tempfile
 from html import escape
 from pathlib import Path
@@ -28,9 +28,6 @@ header{{display:flex;align-items:center;gap:14px;border-bottom:2px solid #d95338
 header img{{width:60px}}h1{{font-size:17pt;line-height:1.2;margin:0}}header p{{margin:3px 0 0;color:#555}}
 h2{{font-size:11.5pt;color:#b23c24;margin:16px 0 4px;break-after:avoid}}p{{margin:0 0 6px;orphans:3;widows:3}}ul{{margin:0 0 6px;padding-left:20px}}</style>
 <header><img src="data:image/png;base64,{icon}" alt=""><div><h1>Conditions d'utilisation et confidentialité</h1><p>Kokuri. {escape(version)}</p></div></header>{body}</html>"""
-gpl = f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>GNU General Public License, version 3</title><style>
-@page{{size:A4;margin:16mm 20mm 18mm;@bottom-center{{content:"Page " counter(page) " / " counter(pages);font:9pt "Segoe UI";color:#666}}}}
-pre{{font:9.5pt/1.35 Consolas,monospace;white-space:pre-wrap;margin:0;orphans:3;widows:3}}</style><pre>{escape((HERE / "LICENSE").read_text("utf-8"))}</pre></html>"""
 
 
 def pdf(html: str, name: str) -> None:
@@ -44,4 +41,3 @@ def pdf(html: str, name: str) -> None:
 
 
 pdf(page, "CONDITIONS.pdf")
-pdf(gpl, "LICENSE.pdf")

@@ -6,7 +6,7 @@ Set-Location $PSScriptRoot
 if ($LASTEXITCODE) { throw "make-msi-ui a échoué" }
 $pay = (Resolve-Path "$env:TEMP\Pointage-Portable\payload").ProviderPath
 # GPL-3.0 : la licence et le code source accompagnent le logiciel.
-Copy-Item LICENSE.pdf "$pay\licences\Kokuri-GPL-3.0.pdf"
+Copy-Item LICENSE "$pay\licences\Kokuri-GPL-3.0.txt"
 foreach ($f in (git -c core.quotepath=off ls-files -co --exclude-standard)) {
     if ($f -match '^(docs/|README\.md|\.git)' -or -not (Test-Path $f)) { continue }
     $to = Join-Path "$pay\sources" $f
