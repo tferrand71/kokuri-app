@@ -51,6 +51,24 @@ def mix(a: str, b: str, t: float) -> str:
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(ImageColor.getrgb(a), ImageColor.getrgb(b)))
 
 
+def luminance(color: str) -> float:
+    """Luminance relative (WCAG), de 0 (noir) à 1 (blanc)."""
+    r, g, b = ((c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (x / 255 for x in ImageColor.getrgb(color)[:3]))
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def on_accent(color: str) -> str:
+    """Couleur du texte posé sur `color` : blanc, ou sombre si la couleur est claire."""
+    return BG if luminance(color) > .4 else "#ffffff"
+
+
+def visible(color: str) -> str:
+    """`color` telle quelle ; éclaircie seulement si elle se perd dans le fond sombre (contraste sous 3)."""
+    while (luminance(color) + .05) / (luminance(CARD) + .05) < 3:
+        color = mix(color, "#ffffff", .1)
+    return color
+
+
 def long_date(d: date) -> str:
     return f"{JOURS[d.weekday()].capitalize()} {d.day} {api.MOIS[d.month - 1]} {d.year}"
 
@@ -196,8 +214,9 @@ class KokuriWindow:
     def _skin(self):
         """Tous les styles ttk ; rejoué quand la couleur d'accent change."""
         a = self.accent = self.st.cfg.get("accent") or api.THEME["accent"]
-        self.accent2 = api.THEME.get("accent2") or mix(a, "#ffffff", .25)
-        self.accent3 = api.THEME.get("accent3") or mix(a, "#000000", .3)
+        self.accent2 = api.THEME.get("accent2") or visible(a)
+        self.accent3 = api.THEME.get("accent3") or self.accent2
+        on = on_accent(a)
         s, sh = self.style, self._shape
         sh("card", 18, CARD, LINE)
         sh("hero", 18, CARD, mix(LINE, a, .6) if GLOW else LINE, glow=a if GLOW else "")
@@ -217,7 +236,7 @@ class KokuriWindow:
         self._element("Field.border", 9, ("field", None), ("field-hi", "focus"))
 
         s.configure(".", background=BG, foreground=FG, font=("Segoe UI", 10), bordercolor=LINE, darkcolor=CARD,
-                    lightcolor=CARD, troughcolor=BG, selectbackground=a, selectforeground="#ffffff",
+                    lightcolor=CARD, troughcolor=BG, selectbackground=a, selectforeground=on,
                     insertcolor=FG, focuscolor=self.accent2)
         for n in ("Card", "Hero", "Tile"):
             s.layout(f"{n}.TFrame", [(f"{n}.border", {"sticky": "nsew"})])
@@ -226,9 +245,9 @@ class KokuriWindow:
                 ("Button.padding", {"sticky": "nsew", "children": [("Button.label", {"sticky": "nsew"})]})]})])
             s.configure(n, padding=(self.px(14), self.px(6)), anchor="center", background=BG)
             s.map(n, background=[], foreground=[("disabled", MUTED)])
-        s.configure("Primary.TButton", foreground="#ffffff", font=("Segoe UI Semibold", 10))
+        s.configure("Primary.TButton", foreground=on, font=("Segoe UI Semibold", 10))
         s.configure("Danger.TButton", foreground=BAD)
-        for n, el, fg in (("Badge", "Badge", MUTED), ("On.Badge", "BadgeOn", "#ffffff"), ("Pause.Badge", "Badge", WARN),
+        for n, el, fg in (("Badge", "Badge", MUTED), ("On.Badge", "BadgeOn", on), ("Pause.Badge", "Badge", WARN),
                           ("Info.Badge", "Badge", self.accent2)):
             s.layout(f"{n}.TLabel", [(f"{el}.border", {"sticky": "nsew", "children": [
                 ("Label.padding", {"sticky": "nsew", "children": [("Label.label", {"sticky": "nsew"})]})]})])
@@ -243,7 +262,7 @@ class KokuriWindow:
         s.map("TCombobox", fieldbackground=[("readonly", FIELD)], foreground=[("readonly", FG)],
               background=[("active", LINE)], bordercolor=[("focus", a)],
               selectbackground=[("readonly", FIELD)], selectforeground=[("readonly", FG)])
-        for k, v in (("background", CARD), ("foreground", FG), ("selectBackground", a), ("font", "{Segoe UI} 10")):
+        for k, v in (("background", CARD), ("foreground", FG), ("selectBackground", a), ("selectForeground", on), ("font", "{Segoe UI} 10")):
             self.root.option_add(f"*TCombobox*Listbox.{k}", v)
         s.configure("TCheckbutton", indicatorbackground=FIELD, indicatorforeground="#ffffff")
         s.map("TCheckbutton", background=[], indicatorbackground=[("selected", a)])
@@ -402,7 +421,7 @@ class KokuriWindow:
         return outer
 
     def _menu_button(self, parent, text, items, style="TButton") -> ttk.Button:
-        m = tk.Menu(parent, tearoff=0, bg=CARD, fg=FG, activebackground=self.accent, activeforeground="#ffffff",
+        m = tk.Menu(parent, tearoff=0, bg=CARD, fg=FG, activebackground=self.accent, activeforeground=on_accent(self.accent),
                     bd=0, font=("Segoe UI", 10))
         for it in items:
             m.add_command(label=it[0], command=it[1]) if it else m.add_separator()
@@ -445,7 +464,7 @@ class KokuriWindow:
     def _draw_chrono(self, w: dict):
         big, small = (ImageFont.truetype("segoeuib.ttf", self.px(n)) for n in (41, 19))
         parts = [(txt, f, c) for n, u in ((str(w["h"]), "h"), (f"{w['m']:02d}", "m"), (f"{w['s']:02d}", "s"))
-                 for txt, f, c in ((n, big, self.accent2), (u, small, self.accent))]
+                 for txt, f, c in ((n, big, self.accent2), (u, small, self.accent if GLOW else self.accent2))]
         base, gap = self.px(43), self.px(2)
         im = Image.new("RGB", (round(sum(f.getlength(t) + gap for t, f, _ in parts)) + self.px(8), self.px(56)), CARD)
         for lit in ((True, False) if GLOW else (False,)):         # d'abord la lueur, puis le texte net
@@ -470,7 +489,7 @@ class KokuriWindow:
             fw = max(h, round(w * min(secs, scale) / scale))
             split = round(w * target / scale) if 0 < target < secs else fw          # au-delà de l'objectif
             fill = self._gradient([mix(GOOD, "#f59e0b", .6) if GLOW else GOOD, GOOD], fw, h)
-            fill.paste(self._gradient([self.accent2, self.accent, self.accent3], split, h), (0, 0))
+            fill.paste(self._gradient([self.accent2, self.accent if GLOW else self.accent2, self.accent3], split, h), (0, 0))
             mask = Image.new("L", (fw, h))
             ImageDraw.Draw(mask).rounded_rectangle((0, 0, fw - 1, h - 1), h // 2, 255)
             if GLOW:
@@ -814,7 +833,8 @@ class KokuriWindow:
             self._label(group, f["label"], size=9, bg=CARD, wraplength=px(270)).grid(
                 row=row, column=0, sticky="w", pady=(px(4), 0 if text else px(4)))
             if f["kind"] == "color":
-                b = tk.Button(group, textvariable=var, bg=f["value"], fg="#ffffff", activebackground=f["value"], bd=0,
+                b = tk.Button(group, textvariable=var, bg=f["value"], fg=on_accent(f["value"]), activebackground=f["value"],
+                              activeforeground=on_accent(f["value"]), bd=0,
                               width=12, font=("Segoe UI", 10), command=lambda v=var: self._pick_color(v))
                 self.color_btn = b
                 b.grid(row=row, column=1, sticky="e")
@@ -853,7 +873,7 @@ class KokuriWindow:
         col = colorchooser.askcolor(var.get(), parent=self.root, title="Couleur d'accent")[1]
         if col:
             var.set(col)
-            self.color_btn.configure(bg=col, activebackground=col)
+            self.color_btn.configure(bg=col, activebackground=col, fg=on_accent(col), activeforeground=on_accent(col))
 
     def save_settings(self):
         api.settings_set(self.st, {"values": {k: v.get() for k, v in self.fields.items()}})
