@@ -205,7 +205,7 @@ d.text((297, 94), "EMPLACEMENT", THEME["accent"], font(11, True))
 shape(opt, (296, 119, 584, 147), 6, THEME["card2"], THEME["line"])
 d.text((297, 162), "AUTORISATIONS", THEME["accent"], font(11, True))
 d.text((297, 258), "Détecte le verrouillage de votre session pour\npointer. Vos données restent sur ce PC.\n"
-       + ("Internet : vérification du SMIC (URSSAF) seulement." if online else "Aucune connexion Internet."), THEME["muted"], font(12))
+       + ("Internet : vérification du SMIC (URSSAF) seulement." if online else "Internet : mises à jour, si vous les activez."), THEME["muted"], font(12))
 tiles("options", opt, [hole(OPT, c) for c in ("Browse", "AutostartOn", "DesktopOn", "Install", "GoBack")])
 im = PLAIN.copy()
 ImageDraw.Draw(im).text((27, 16), "Choisir un dossier", THEME["fg"], font(23, True))

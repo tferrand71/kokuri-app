@@ -16,6 +16,7 @@ import os
 import queue
 import sys
 import tkinter as tk
+import webbrowser
 from datetime import date
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
@@ -818,6 +819,10 @@ class KokuriWindow:
                 self.color_btn = b
                 b.grid(row=row, column=1, sticky="e")
                 continue
+            if f["kind"] == "check":
+                tk.Checkbutton(group, variable=var, onvalue="1", offvalue="0", bg=CARD, fg=FG, activebackground=CARD,
+                               activeforeground=FG, selectcolor=FIELD, bd=0, highlightthickness=0).grid(row=row, column=1, sticky="e")
+                continue
             e = ttk.Entry(group, textvariable=var, style="Card.TEntry", width=12, font=("Segoe UI", 10),
                           justify="left" if text else "right")
             e.bind("<Return>", lambda _: self.save_settings())
@@ -829,7 +834,10 @@ class KokuriWindow:
         if s["smic_updated"]:
             self._label(body, f"SMIC vérifié le {date.fromisoformat(s['smic_updated']):%d/%m/%Y} "
                               "(mis à jour si vous le modifiez).", fg=MUTED, size=9).pack(anchor="w")
-        tk.Label(body, image=self.logo, bg=BG, bd=0).pack(pady=px(16))
+        tk.Label(body, image=self.logo, bg=BG, bd=0).pack(pady=(px(16), px(4)))
+        self._label(body, f"Version {s['version']}", fg=MUTED, size=9).pack(pady=(0, px(12)))
+        if s["update"]:
+            self._button(body, f"Télécharger la version {s['update']['version']}", lambda: webbrowser.open(s["update"]["page"]), "Primary.TButton").pack(pady=(0, px(12)))
         self._button(body, "Conditions, confidentialité et licences",
                      lambda: os.startfile(HERE / "CONDITIONS.pdf")).pack(pady=(0, px(12)))
         self.set_canvas.yview_moveto(0)

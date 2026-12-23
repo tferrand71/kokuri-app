@@ -58,12 +58,16 @@ def test_ecrans():
                 button(dlg, "Poser").invoke()
                 assert st.day_type(date(2027, 1, 5)) == "conge"
 
+            st.cfg.update(update_check=True, update_latest={"version": "99.0", "page": "https://github.com/x"})
             ui.show("settings")
+            assert button(ui.root, "Télécharger la version 99.0") and ui.fields["update_check"].get() == "1"
+            ui.fields["update_check"].set("0")
             ui.fields["weekly_hours"].set("35")
             if "accent" in ui.fields:
                 ui.fields["accent"].set("#8b5cf6")      # reconstruit tous les écrans
             ui.save_settings()
             ui.root.update()
+            assert st.cfg["update_check"] is False
             assert st.cfg["weekly_hours"] == 35 and ui.accent == "#8b5cf6"          # aussi la couleur fixe de ShadowTick
             assert not errors, errors
         finally:

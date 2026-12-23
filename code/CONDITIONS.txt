@@ -1,5 +1,5 @@
 ﻿CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ — Kokuri
-Version du 23 décembre 2026
+Version du 23 décembre 2026, pour Kokuri 2.4
 
 1. OBJET
 Kokuri est un logiciel personnel de suivi du temps de travail pour Windows. Il note les heures d'arrivée, de pause, de reprise et de départ, et calcule des durées, des soldes et une estimation de gain. Ce texte présente sa licence, son fonctionnement et ce qu'il fait de vos données.
@@ -19,7 +19,7 @@ Les heures sont détectées automatiquement et peuvent être inexactes : vérifi
 Ce que le logiciel observe : l'ouverture, le verrouillage, le déverrouillage et la fermeture de votre session Windows, ainsi que la mise en veille. Il ne lit ni vos frappes au clavier, ni votre écran, ni vos fichiers, sauf ceux que vous choisissez d'importer.
 Ce qu'il enregistre : vos horaires, vos statuts (bureau, cours, formation, congé), vos réglages, dont les paramètres de paie, et un journal technique.
 Où : uniquement sur cet ordinateur, dans %APPDATA%\Kokuri, avec une copie de sauvegarde pour chacun des 7 derniers jours d'utilisation. Ces fichiers ne sont pas chiffrés.
-Internet : le logiciel n'établit aucune connexion et n'envoie aucune donnée.
+Internet : par défaut, le logiciel n'établit aucune connexion. Si vous activez la mise à jour automatique dans les Réglages, il demande une fois par jour à GitHub, service de Microsoft, quelle est la dernière version publiée. S'il y en a une nouvelle, il la télécharge, vérifie son empreinte, l'installe et se relance, sans autre confirmation. Ces demandes ne contiennent ni vos pointages, ni vos réglages, ni votre nom. Comme pour tout site, votre adresse IP est visible par ce service. Vous pouvez désactiver cette option à tout moment.
 Il n'y a ni compte, ni publicité, ni mesure d'audience. L'auteur n'a pas accès à vos données.
 Vous pouvez à tout moment consulter, corriger, exporter ou supprimer vos journées depuis les Archives. La désinstallation conserve vos données : pour tout effacer, supprimez aussi le dossier %APPDATA%\Kokuri.
 
@@ -37,4 +37,4 @@ Kokuri contient les composants suivants, dont les licences complètes sont insta
 Windows est une marque de Microsoft. Kokuri n'est affilié à aucun des éditeurs cités.
 
 8. MODIFICATION ET FIN
-Ces conditions peuvent évoluer avec une nouvelle version, qui vous les présentera à l'installation. Les droits que la GPL vous donne sur une version reçue ne peuvent pas vous être retirés tant que vous la respectez. Vous pouvez cesser d'utiliser Kokuri à tout moment en le désinstallant.
+Ces conditions peuvent évoluer avec une nouvelle version, qui vous les présentera à l'installation. Avec la mise à jour automatique, cet écran n'apparaît pas : le texte à jour reste consultable depuis les Réglages. Les droits que la GPL vous donne sur une version reçue ne peuvent pas vous être retirés tant que vous la respectez. Vous pouvez cesser d'utiliser Kokuri à tout moment en le désinstallant.

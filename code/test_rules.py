@@ -68,6 +68,15 @@ def _reprise(ancien):
         assert app_dir() == new and (new / "data.json").exists()
 
 
+def test_arrivee_a_l_ouverture_de_session():
+    for logon, attendu in ((at(7, 52), "07:52:00"), (None, "08:00:00"), (at(9), "08:00:00"),
+                           (datetime(2026, 12, 9, 8), "08:00:00")):          # inconnue, future ou de la veille : heure du lancement
+        st = fresh()
+        with mock.patch("pointage_core.session_logon_time", return_value=logon):
+            st.on_start(at(8))
+        assert st.get(JEUDI)["arrivee"] == attendu, logon
+
+
 def test_pause_midi_normale():
     st = fresh()
     started(st)
