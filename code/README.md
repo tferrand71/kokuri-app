@@ -31,6 +31,7 @@ Le démarrage automatique garde l'identifiant interne `Pointage`, pour que les m
 | `main` | Ce qui est publié, avec un tag par version |
 | `develop` | Le travail en cours |
 | `feature/…` | Une nouveauté, fusionnée dans `develop` |
+| `fix/…` | Une correction, fusionnée dans `develop` |
 | `release/2.5` | Version figée : essais et corrections seulement |
 | `hotfix/2.4.1` | Correction urgente, depuis `main` |
 
