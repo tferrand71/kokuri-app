@@ -1,7 +1,7 @@
 name: Tests et installateur
 on:
   push:
-    branches: [main, develop, "feature/**", "release/**", "hotfix/**"]
+    branches: [main, develop, "feature/**", "fix/**", "release/**", "hotfix/**"]
   pull_request:
   workflow_dispatch:
 permissions:

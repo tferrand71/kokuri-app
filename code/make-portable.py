@@ -19,7 +19,7 @@ with zipfile.ZipFile(HERE / "portable" / "dl" / "embed.zip") as z:
     "python312.zip\n.\n..\\app\n..\\site\n..\\site\\win32\n..\\site\\win32\\lib\n", encoding="ascii")
 
 ign = shutil.ignore_patterns("__pycache__", "*.pyc", "tests", "test")
-for name in ("PIL", "pystray", "six.py", "pythoncom.py", "win32", "win32com", "win32comext"):
+for name in ("PIL", "pystray", "xlsxwriter", "six.py", "pythoncom.py", "win32", "win32com", "win32comext"):
     s, d = site / name, pay / "site" / name
     shutil.copytree(s, d, ignore=ign) if s.is_dir() else (d.parent.mkdir(parents=True, exist_ok=True), shutil.copy2(s, d))
 for dll in (site / "pywin32_system32").glob("*.dll"):           # chargées depuis le dossier de python.exe
@@ -54,7 +54,7 @@ if (src / "CONDITIONS.txt").exists():
     lic = pay / "licences"                      # exigées par les licences des composants redistribués
     for info in site.glob("*.dist-info"):
         name = info.name.split("-")[0]
-        if name.lower() in ("pillow", "pystray", "pywin32", "six"):
+        if name.lower() in ("pillow", "pystray", "xlsxwriter", "pywin32", "six"):
             for f in info.rglob("*"):
                 if f.is_file() and any(w in f.name.lower() for w in ("license", "copying")):
                     out = lic / name / f.relative_to(info)

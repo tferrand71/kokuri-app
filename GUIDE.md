@@ -101,7 +101,12 @@ Le même bouton relit un export de Kokuri, par exemple après un changement de P
 
 ### Exporter
 
-Choisissez un mois ou « Tous », puis cliquez sur <kbd>Exporter CSV</kbd>. Le fichier s'ouvre dans un tableur et se termine par les totaux.
+Choisissez un mois ou « Tous », cliquez sur <kbd>Exporter ▾</kbd>, puis choisissez le format :
+
+- **Tableau Excel** : une feuille par mois, avec les totaux par semaine et les oublis signalés. « Tous » ajoute une synthèse et un graphique. Chaque mois s'imprime sur une page.
+- **Fichier CSV** : pour réimporter vos journées dans Kokuri, par exemple sur un autre PC.
+
+![Export Excel d'un mois : chiffres clés, une ligne par jour, totaux par semaine et du mois](captures/excel.png)
 
 <a id="regler"></a>
 

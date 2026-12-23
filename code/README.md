@@ -16,6 +16,7 @@ py test_rules.py         # lancer un test (idem pour les autres test_*.py)
 | `pointage_core.py` | Règles de pointage, calculs, données |
 | `pointage_api.py` | Actions de l'interface, textes et thème |
 | `pointage_ui.py` | Fenêtre (Tkinter) |
+| `pointage_excel.py` | Export en classeur Excel |
 | `pointage_update.py` | Mise à jour automatique, désactivée par défaut |
 | `make-conditions-pdf.py` | Génère `CONDITIONS.pdf` |
 | `icon.py` | Génère les icônes depuis le logo |
@@ -31,6 +32,7 @@ Le démarrage automatique garde l'identifiant interne `Pointage`, pour que les m
 | `main` | Ce qui est publié, avec un tag par version |
 | `develop` | Le travail en cours |
 | `feature/…` | Une nouveauté, fusionnée dans `develop` |
+| `fix/…` | Une correction, fusionnée dans `develop` |
 | `release/2.5` | Version figée : essais et corrections seulement |
 | `hotfix/2.4.1` | Correction urgente, depuis `main` |
 

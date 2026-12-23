@@ -1,5 +1,5 @@
 ﻿CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ — Kokuri
-Version du 23 décembre 2026, pour Kokuri 2.4
+Version du 23 décembre 2026, pour Kokuri 2.5
 
 1. OBJET
 Kokuri est un logiciel personnel de suivi du temps de travail pour Windows. Il note les heures d'arrivée, de pause, de reprise et de départ, et calcule des durées, des soldes et une estimation de gain. Ce texte présente sa licence, son fonctionnement et ce qu'il fait de vos données.
@@ -31,6 +31,7 @@ Kokuri contient les composants suivants, dont les licences complètes sont insta
 - Python (Python Software Foundation License)
 - Tcl/Tk (licence Tcl/Tk, de type BSD)
 - Pillow (MIT-CMU)
+- XlsxWriter (BSD-2-Clause)
 - pystray (GNU LGPL v3) : son code source est fourni dans le dossier « site\pystray » ; vous pouvez le modifier et le remplacer
 - pywin32 (Python Software Foundation License et licences associées)
 - six (MIT)

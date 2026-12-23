@@ -2,3 +2,4 @@ pillow==13.0.0
 pystray==0.19.5
 pywin32==312
 six==1.17.0
+xlsxwriter==3.3.7
