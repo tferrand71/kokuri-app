@@ -14,7 +14,7 @@
 
 Kokuri note vos heures d'arrivée, de pause et de départ quand vous ouvrez, verrouillez ou fermez votre session Windows.
 
-**Fini le tableau Excel de pointage** qu'il faut tenir à jour et qu'on oublie de remplir. Vos heures se notent toutes seules, et s'exportent en CSV si vous en avez besoin.
+**Fini le tableau Excel de pointage** qu'il faut tenir à jour et qu'on oublie de remplir. Vos heures se notent toutes seules, et s'exportent dans un tableau Excel mis en page si vous en avez besoin.
 
 ## Une journée avec Kokuri
 
@@ -33,7 +33,7 @@ Le seul réflexe à prendre : verrouiller votre PC à midi et le soir, avec <kbd
 <td width="33%"><img src="images/readme-conges.webp" alt=""><br><b>Congés et cours</b><br>Des congés posés d'un coup sur toute une période.</td>
 </tr>
 <tr valign="top">
-<td><img src="images/readme-calendrier.webp" alt=""><br><b>Calendrier et CSV</b><br>Importez votre emploi du temps <code>.ics</code>, exportez vos heures pour Excel.</td>
+<td><img src="images/readme-calendrier.webp" alt=""><br><b>Calendrier et Excel</b><br>Importez votre emploi du temps <code>.ics</code>, exportez vos heures dans un tableau Excel prêt à imprimer.</td>
 <td><img src="images/readme-salaire.webp" alt=""><br><b>Gain estimé</b><br>Selon votre salaire brut ou le SMIC, avec vos évolutions prévues.</td>
 <td><img src="images/readme-vie-privee.webp" alt=""><br><b>Tout reste chez vous</b><br>Ni compte, ni publicité, ni connexion Internet par défaut.</td>
 </tr>
@@ -50,7 +50,12 @@ Le seul réflexe à prendre : verrouiller votre PC à midi et le soir, avec <kbd
 
 <p align="center">
   <img src="captures/archives.png" width="100%" alt="Écran Archives : une ligne par jour, avec les pointages, le temps travaillé et le solde"><br>
-  <b>Archives</b> : tout l'historique, mois par mois.<br>
+  <b>Archives</b> : tout l'historique, mois par mois.
+</p>
+
+<p align="center">
+  <img src="captures/excel.png" width="80%" alt="Export Excel d'un mois : chiffres clés, une ligne par jour et totaux"><br>
+  <b>Export Excel</b> : un mois par feuille, prêt à imprimer.<br>
   <sub>Captures réalisées avec des données fictives.</sub>
 </p>
 
