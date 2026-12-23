@@ -1,0 +1,40 @@
+﻿CONDITIONS D'UTILISATION ET CONFIDENTIALITÉ — Kokuri
+Version du 23 décembre 2026
+
+1. OBJET
+Kokuri est un logiciel personnel de suivi du temps de travail pour Windows. Il note les heures d'arrivée, de pause, de reprise et de départ, et calcule des durées, des soldes et une estimation de gain. Ce texte présente sa licence, son fonctionnement et ce qu'il fait de vos données.
+
+2. LICENCE
+Kokuri est un logiciel libre, distribué sous la licence publique générale GNU, version 3 (GPL-3.0). Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, y compris modifié. Si vous le redistribuez, vous devez conserver cette licence et fournir le code source.
+Le texte complet de la licence, en anglais, seul à faire foi, est installé dans le dossier « licences ». Le code source est installé dans le dossier « sources ». En cas de désaccord entre ces conditions et la GPL, c'est la GPL qui s'applique.
+La licence ne donne pas le droit de présenter une version modifiée comme la version d'origine : donnez-lui un autre nom et un autre logo. Les composants tiers gardent leurs propres licences (article 7).
+
+3. UTILISATION AU TRAVAIL
+Kokuri n'est pas un système officiel de décompte du temps de travail et ne remplace pas celui de votre employeur. Sur un ordinateur professionnel, vérifiez que les règles informatiques de votre entreprise autorisent son installation. Le logiciel est conçu pour suivre votre propre temps, pas pour surveiller une autre personne.
+
+4. ESTIMATIONS
+Les heures sont détectées automatiquement et peuvent être inexactes : vérifiez-les et corrigez-les si besoin. Les montants affichés sont des estimations brutes. Ils n'ont pas valeur de bulletin de paie, ni de conseil juridique, fiscal ou comptable.
+
+5. CONFIDENTIALITÉ
+Ce que le logiciel observe : l'ouverture, le verrouillage, le déverrouillage et la fermeture de votre session Windows, ainsi que la mise en veille. Il ne lit ni vos frappes au clavier, ni votre écran, ni vos fichiers, sauf ceux que vous choisissez d'importer.
+Ce qu'il enregistre : vos horaires, vos statuts (bureau, cours, formation, congé), vos réglages, dont les paramètres de paie, et un journal technique.
+Où : uniquement sur cet ordinateur, dans %APPDATA%\Kokuri, avec une copie de sauvegarde pour chacun des 7 derniers jours d'utilisation. Ces fichiers ne sont pas chiffrés.
+Internet : le logiciel n'établit aucune connexion et n'envoie aucune donnée.
+Il n'y a ni compte, ni publicité, ni mesure d'audience. L'auteur n'a pas accès à vos données.
+Vous pouvez à tout moment consulter, corriger, exporter ou supprimer vos journées depuis les Archives. La désinstallation conserve vos données : pour tout effacer, supprimez aussi le dossier %APPDATA%\Kokuri.
+
+6. GARANTIE ET RESPONSABILITÉ
+Comme le prévoient les articles 15 à 17 de la GPL : Kokuri est fourni gratuitement et « en l'état », sans garantie de fonctionnement continu, d'exactitude ou d'adaptation à un besoin particulier. Dans les limites permises par la loi, l'auteur n'est pas responsable des dommages liés à son utilisation, notamment une perte de données ou une erreur de décompte. Rien dans ces conditions ne limite les droits que la loi vous accorde et auxquels il est impossible de renoncer.
+
+7. COMPOSANTS TIERS
+Kokuri contient les composants suivants, dont les licences complètes sont installées dans le dossier « licences » du logiciel :
+- Python (Python Software Foundation License)
+- Tcl/Tk (licence Tcl/Tk, de type BSD)
+- Pillow (MIT-CMU)
+- pystray (GNU LGPL v3) : son code source est fourni dans le dossier « site\pystray » ; vous pouvez le modifier et le remplacer
+- pywin32 (Python Software Foundation License et licences associées)
+- six (MIT)
+Windows est une marque de Microsoft. Kokuri n'est affilié à aucun des éditeurs cités.
+
+8. MODIFICATION ET FIN
+Ces conditions peuvent évoluer avec une nouvelle version, qui vous les présentera à l'installation. Les droits que la GPL vous donne sur une version reçue ne peuvent pas vous être retirés tant que vous la respectez. Vous pouvez cesser d'utiliser Kokuri à tout moment en le désinstallant.

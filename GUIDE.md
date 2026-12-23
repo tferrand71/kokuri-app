@@ -1,25 +1,25 @@
-# Guide de Tempo
+# Guide de Kokuri
 
 De l'installation aux réglages, dans l'ordre où vous en aurez besoin.
 
-- [Installer Tempo](#installer)
+- [Installer Kokuri](#installer)
 - [Votre première journée](#journee)
-- [Comment Tempo décide](#regles)
+- [Comment Kokuri décide](#regles)
 - [Corriger une heure](#corriger)
 - [Cours, congés, formation](#statuts)
 - [Importer et exporter](#importer)
-- [Régler Tempo](#regler)
+- [Régler Kokuri](#regler)
 - [Mettre à jour, désinstaller](#maj)
 
 <a id="installer"></a>
 
-## Installer Tempo
+## Installer Kokuri
 
-1. [Téléchargez `Tempo.msi`](https://github.com/tferrand71/tempo-app/releases/latest) et ouvrez-le.
+1. [Téléchargez `Kokuri.msi`](https://github.com/tferrand71/kokuri-app/releases/latest) et ouvrez-le.
 2. Si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».
 3. Acceptez les conditions, puis choisissez le dossier.
 
-![Première fenêtre de l'installation de Tempo](captures/installateur.png)
+![Première fenêtre de l'installation de Kokuri](captures/installateur.png)
 
 L'avertissement apparaît parce que le fichier n'est pas signé. Sur un PC d'entreprise, demandez d'abord à votre service informatique.
 
@@ -27,10 +27,10 @@ L'avertissement apparaît parce que le fichier n'est pas signé. Sur un PC d'ent
 
 ## Votre première journée
 
-Tempo vit près de l'horloge Windows, sous la forme d'un petit réveil. S'il n'est pas visible, cliquez sur la flèche des icônes cachées.
+Kokuri vit près de l'horloge Windows, sous la forme d'un petit réveil. S'il n'est pas visible, cliquez sur la flèche des icônes cachées.
 
 - **Double-cliquez sur le réveil** pour ouvrir la fenêtre.
-- **Fermez la fenêtre** quand vous voulez : Tempo continue de compter.
+- **Fermez la fenêtre** quand vous voulez : Kokuri continue de compter.
 - **Clic droit sur le réveil** pour pointer à la main, changer le statut du jour ou quitter.
 
 Ensuite, travaillez comme d'habitude. Pensez seulement à verrouiller votre PC en partant déjeuner et en partant le soir : <kbd>Windows</kbd> + <kbd>L</kbd>.
@@ -39,19 +39,19 @@ Ensuite, travaillez comme d'habitude. Pensez seulement à verrouiller votre PC e
 
 <a id="regles"></a>
 
-## Comment Tempo décide
+## Comment Kokuri décide
 
 | Élément | Règle |
 |---|---|
 | **Arrivée** | La première ouverture de session ou le premier déverrouillage de la journée |
-| **Pause** | Un verrouillage entre 11 h 30 et 13 h 30, d'au moins 10 minutes |
+| **Pause** | Un verrouillage entre 11 h 30 et 13 h 30, d'au moins 10 minutes |
 | **Reprise** | Le déverrouillage qui suit. Plusieurs allers-retours à midi comptent comme une seule pause |
-| **Départ** | Le dernier verrouillage après 16 h 30, ou l'arrêt du PC |
+| **Départ** | Le dernier verrouillage après 16 h 30, ou l'arrêt du PC |
 | **Autres pauses** | Ignorées, sauf si vous choisissez une durée à partir de laquelle les déduire |
 
 Ces horaires se changent dans les [Réglages](#regler). La mise en veille compte comme un verrouillage.
 
-Si le PC s'éteint brutalement, Tempo reprend la dernière heure connue, qu'il note chaque minute.
+Si le PC s'éteint brutalement, Kokuri reprend la dernière heure connue, qu'il note chaque minute.
 
 <a id="corriger"></a>
 
@@ -93,9 +93,9 @@ Pour un autre jour, passez par les archives. Si la date n'y figure pas encore, c
 
 Dans les archives, cliquez sur <kbd>Importer CSV / .ics…</kbd> Chaque jour qui contient un cours passe en « En cours ». Les jours déjà pointés au bureau ne changent pas, et les événements sur la journée entière sont ignorés.
 
-### Un fichier CSV de Tempo
+### Un fichier CSV de Kokuri
 
-Le même bouton relit un export de Tempo, par exemple après un changement de PC. Vos réglages, eux, ne sont pas dans ce fichier.
+Le même bouton relit un export de Kokuri, par exemple après un changement de PC. Vos réglages, eux, ne sont pas dans ce fichier.
 
 ### Exporter
 
@@ -103,7 +103,7 @@ Choisissez un mois ou « Tous », puis cliquez sur <kbd>Exporter CSV</kbd>. Le
 
 <a id="regler"></a>
 
-## Régler Tempo
+## Régler Kokuri
 
 Cliquez sur la roue dentée. Pensez à <kbd>Enregistrer</kbd> avant de quitter l'écran.
 
@@ -124,8 +124,8 @@ Cliquez sur la roue dentée. Pensez à <kbd>Enregistrer</kbd> avant de quitter l
 
 ### Installer une nouvelle version
 
-Quittez Tempo d'un clic droit sur le réveil, puis ouvrez le nouveau `Tempo.msi`. Vos pointages sont conservés.
+Quittez Kokuri d'un clic droit sur le réveil, puis ouvrez le nouveau `Kokuri.msi`. Vos pointages sont conservés.
 
 ### Désinstaller
 
-Passez par les applications installées, dans les Paramètres de Windows. Vos données restent sur le PC : pour tout effacer, supprimez aussi le dossier `%APPDATA%\Tempo`.
+Passez par les applications installées, dans les Paramètres de Windows. Vos données restent sur le PC : pour tout effacer, supprimez aussi le dossier `%APPDATA%\Kokuri`.

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Kokuri" Manufacturer="Kokuri" Version="3.4.0" Language="1036" Codepage="1252"
+           UpgradeCode="7B0C2E4A-5D1F-4C8E-9A37-2F6B1D9E4C51">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de Kokuri est déjà installée." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="kokuri.ico" SourceFile="$(var.Payload)\app\pointage.ico" />
+    <Property Id="ARPPRODUCTICON" Value="kokuri.ico" />
+    <UIRef Id="AppUI" />
+    <Property Id="INSTALLDIR" Secure="yes">
+      <RegistrySearch Id="PrevDir" Root="HKCU" Key="Software\Pointage" Name="Folder" Type="raw" Win64="yes" />
+    </Property>
+    <!-- Ancien dossier par défaut (l'appli s'appelait Tempo) : on passe au nouveau. Un dossier choisi à la main est gardé. -->
+    <SetProperty Id="INSTALLDIR" Value="[LocalAppDataFolder]Programs\Kokuri\" After="AppSearch" Sequence="first"><![CDATA[INSTALLDIR ~>> "\Programs\Tempo\" OR INSTALLDIR ~>> "\Programs\Tempo"]]></SetProperty>
+    <Property Id="DESKTOPSHORTCUT" Secure="yes">
+      <RegistrySearch Id="PrevDesktop" Root="HKCU" Key="Software\Pointage" Name="DesktopShortcut" Type="raw" Win64="yes" />
+    </Property>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsDir" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="Kokuri" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" />
+    </Directory>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="Launch" Guid="A1D7C3E2-5B94-4F60-8C1E-7E42B9D0F613" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\Pointage" Name="Folder" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Kokuri" Icon="kokuri.ico"
+                  Target="[INSTALLDIR]python\pythonw.exe" Arguments="-B &quot;[INSTALLDIR]app\pointage.pyc&quot;"
+                  WorkingDirectory="INSTALLDIR" />
+        <RemoveFolder Id="rmInstall" Directory="INSTALLDIR" On="uninstall" />
+        <RemoveFolder Id="rmPrograms" Directory="ProgramsDir" On="uninstall" />
+      </Component>
+      <Component Id="Autostart" Guid="0C6E8B1F-92D4-4A37-B5F8-3D1A7C60E295" Win64="yes">
+        <Condition>AUTOSTART = 1</Condition>
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Pointage" Type="string"
+                       Value="&quot;[INSTALLDIR]python\pythonw.exe&quot; -B &quot;[INSTALLDIR]app\pointage.pyc&quot;" KeyPath="yes" />
+      </Component>
+      <Component Id="Desktop" Guid="E94F2A70-1C8B-4D53-96AE-B80F5D27C341" Win64="yes">
+        <Condition>DESKTOPSHORTCUT = 1</Condition>
+        <RegistryValue Root="HKCU" Key="Software\Pointage" Name="DesktopShortcut" Type="string" Value="1" KeyPath="yes" />
+        <Shortcut Id="DesktopLnk" Directory="DesktopFolder" Name="Kokuri" Icon="kokuri.ico"
+                  Target="[INSTALLDIR]python\pythonw.exe" Arguments="-B &quot;[INSTALLDIR]app\pointage.pyc&quot;"
+                  WorkingDirectory="INSTALLDIR" />
+      </Component>
+    </DirectoryRef>
+    <Feature Id="Main">
+      <ComponentRef Id="Launch" />
+      <ComponentRef Id="Autostart" />
+      <ComponentRef Id="Desktop" />
+      <ComponentGroupRef Id="Files" />
+    </Feature>
+  </Product>
+</Wix>

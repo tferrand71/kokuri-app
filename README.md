@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="captures/logo.jpg" alt="Logo Tempo" width="300">
+<img src="captures/logo.jpg" alt="Logo Kokuri" width="300">
 
-# Tempo
+# Kokuri
 
 **Vos heures, sans y penser.**<br>
 Le pointage automatique pour Windows.
@@ -13,15 +13,17 @@ Le pointage automatique pour Windows.
 
 ### [📖 Lire le guide](GUIDE.md)
 
-### [⬇️ Télécharger Tempo](https://github.com/tferrand71/tempo-app/releases/latest)
+### [⬇️ Télécharger Kokuri](https://github.com/tferrand71/kokuri-app/releases/latest)
 
 [Fonctions](#-fonctions) · [Aperçu](#%EF%B8%8F-aperçu) · [Installation](#-installation) · [Règles](#-comment-ça-compte) · [Vie privée](#-vie-privée)
 
-<img src="captures/aujourdhui.png" alt="Écran Aujourd'hui de Tempo" width="420">
+<img src="captures/aujourdhui.png" alt="Écran Aujourd'hui de Kokuri" width="420">
 
 </div>
 
-Tempo note tout seul vos heures de travail : il repère l'ouverture, le verrouillage et la fermeture de votre session Windows. Vous travaillez, il compte.
+Kokuri note tout seul vos heures de travail : il repère l'ouverture, le verrouillage et la fermeture de votre session Windows. Vous travaillez, il compte.
+
+**Fini le tableau Excel de pointage** qu'il faut tenir à jour et qu'on oublie de remplir : vos heures se notent toutes seules, et s'exportent en CSV si vous en avez besoin.
 
 ## ✨ Fonctions
 
@@ -58,18 +60,18 @@ Tempo note tout seul vos heures de travail : il repère l'ouverture, le verrouil
 
 ## 🚀 Installation
 
-<div align="center"><img src="captures/installateur.png" alt="Fenêtre d'installation de Tempo" width="560"></div>
+<div align="center"><img src="captures/installateur.png" alt="Fenêtre d'installation de Kokuri" width="560"></div>
 
-1. Téléchargez **`Tempo.msi`** depuis la [dernière version](https://github.com/tferrand71/tempo-app/releases/latest).
-2. Si Tempo tourne déjà, quittez-le : clic droit sur son icône près de l'horloge.
+1. Téléchargez **`Kokuri.msi`** depuis la [dernière version](https://github.com/tferrand71/kokuri-app/releases/latest).
+2. Si Kokuri tourne déjà, quittez-le : clic droit sur son icône près de l'horloge.
 3. Lancez le fichier, acceptez les conditions, choisissez le dossier et c'est prêt.
 
-Le dossier proposé est `%LOCALAPPDATA%\Programs\Tempo`. Une mise à jour conserve vos pointages.
+Le dossier proposé est `%LOCALAPPDATA%\Programs\Kokuri`. Une mise à jour conserve vos pointages.
 
 > [!NOTE]
 > Le fichier n'est pas signé : Windows peut afficher un avertissement au premier lancement.
 
-**Au quotidien** : double-cliquez sur l'icône près de l'horloge pour ouvrir la fenêtre. La fermer ne quitte pas Tempo, qui continue de compter.
+**Au quotidien** : double-cliquez sur l'icône près de l'horloge pour ouvrir la fenêtre. La fermer ne quitte pas Kokuri, qui continue de compter.
 Dans la fenêtre, ◈ signale une heure détectée automatiquement et ✎ une heure saisie à la main.
 
 ## 🧭 Comment ça compte
@@ -99,12 +101,12 @@ Ces horaires se changent dans les Réglages.
 
 ## 🔒 Vie privée
 
-- Vos données restent dans `%APPDATA%\Tempo`, avec une sauvegarde pour chacun des 7 derniers jours d'utilisation.
+- Vos données restent dans `%APPDATA%\Kokuri`, avec une sauvegarde pour chacun des 7 derniers jours d'utilisation.
 - Aucune connexion Internet.
 - Ni compte, ni publicité, ni mesure d'audience.
 
-Le détail est dans les [conditions d'utilisation et de confidentialité](CONDITIONS.txt).
+Le détail est dans les [conditions d'utilisation et de confidentialité](CONDITIONS.pdf).
 
-## 📄 Droits
+## 📄 Licence
 
-Tempo est gratuit. Son code n'est pas publié ici et l'auteur conserve ses droits : voir les [conditions](CONDITIONS.txt).
+Kokuri est un logiciel libre sous licence [GPL-3.0](LICENSE) : vous pouvez l'utiliser, le modifier et le redistribuer sous la même licence. Le code source est dans le dossier [`code`](code), et il est aussi installé avec le logiciel, dans le dossier `sources`. Voir aussi les [conditions](CONDITIONS.pdf).
