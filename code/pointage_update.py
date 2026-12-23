@@ -19,7 +19,7 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-VERSION = "2.4"
+VERSION = "2.5"
 API = "https://api.github.com/repositories/1507271865/releases/latest"     # dépôt désigné par son numéro : suit un renommage
 SITE = "https://github.com/"                                               # seules adresses ouvertes ou téléchargées
 ASSET, MAX_SIZE = "Kokuri.msi", 200_000_000
