@@ -10,7 +10,7 @@ from tkinter import ttk
 
 import pointage_api as api
 from pointage_core import Store
-from pointage_ui import KokuriWindow
+from pointage_ui import CARD, KokuriWindow, luminance, on_accent, visible
 
 
 def walk(w):
@@ -21,6 +21,14 @@ def walk(w):
 
 def button(root, text):
     return next(w for w in walk(root) if isinstance(w, ttk.Button) and w.cget("text") == text)
+
+
+def test_couleurs():
+    for c in ("#ae00ff", "#3b82f6", "#ffd400", "#ff0000"):       # respectées telles quelles
+        assert visible(c) == c
+    for c in ("#000000", "#000080"):                             # invisibles sur le fond : éclaircies
+        assert (luminance(visible(c)) + .05) / (luminance(CARD) + .05) >= 3
+    assert on_accent("#ae00ff") == on_accent("#3b82f6") == "#ffffff" and on_accent("#ffd400") != "#ffffff"
 
 
 def test_ecrans():
@@ -75,5 +83,6 @@ def test_ecrans():
 
 
 if __name__ == "__main__":
+    test_couleurs()
     test_ecrans()
     print("OK : écrans, édition d'un jour et réglages")
