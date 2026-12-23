@@ -1,0 +1,11 @@
+__pycache__/
+build/
+dist/
+msi/*.wixobj
+msi/files.wxs
+msi/ui-*
+*.stackdump
+.venv/
+.outils/
+portable/dl/
+portable/*.zip

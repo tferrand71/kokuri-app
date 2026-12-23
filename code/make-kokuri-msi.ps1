@@ -21,5 +21,6 @@ if ($LASTEXITCODE) { throw "heat a échoué" }
 & "$wix\candle.exe" -nologo -arch x64 "-dPayload=$pay" kokuri.wxs ui.wxs files.wxs
 if ($LASTEXITCODE) { throw "candle a échoué" }
 # ICE38/64/91 : règles "installation par utilisateur" incompatibles avec la collecte automatique des fichiers.
-& "$wix\light.exe" -nologo -spdb -sice:ICE38 -sice:ICE64 -sice:ICE91 -ext WixUIExtension -cultures:fr-fr kokuri.wixobj ui.wixobj files.wixobj -out ..\dist\Kokuri.msi
+# ICE20 : écrans du mode "installation administrative" (réseau), que Kokuri ne propose pas.
+& "$wix\light.exe" -nologo -spdb -sice:ICE20 -sice:ICE38 -sice:ICE64 -sice:ICE91 -ext WixUIExtension -cultures:fr-fr kokuri.wixobj ui.wixobj files.wixobj -out ..\dist\Kokuri.msi
 if ($LASTEXITCODE) { throw "light a échoué" }
