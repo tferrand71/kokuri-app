@@ -132,13 +132,7 @@ def history(st: Store, month: str | None = None, now: datetime | None = None) ->
     firsts = sorted({d.replace(day=1) for d in days}, reverse=True)
     months = [{"key": f"{f.year}-{f.month:02d}", "label": f"{MOIS[f.month - 1].capitalize()} {f.year}"}
               for f in firsts]
-    sel = None
-    if month:
-        try:
-            y, m = month.split("-")
-            sel = date(int(y), int(m), 1)
-        except ValueError:
-            raise ApiError(f"Mois invalide : {month!r}") from None
+    sel = _month(month)
     rows = []
     for d in days:
         if sel and (d.year, d.month) != (sel.year, sel.month):
@@ -434,14 +428,21 @@ def settings_set(st: Store, p: dict) -> dict:
     return {"ok": True}
 
 
+def _month(month: str | None) -> date | None:
+    """« AAAA-MM » -> premier jour du mois, None pour tout l'historique."""
+    try:
+        return date(*map(int, month.split("-")), 1) if month else None
+    except (TypeError, ValueError):
+        raise ApiError(f"Mois invalide : {month!r}") from None
+
+
+def export_xlsx(st: Store, month: str | None = None, now: datetime | None = None, **colors) -> bytes:
+    from pointage_excel import export_xlsx as build         # chargé seulement à l'export
+    return build(st, _month(month), now, **colors)
+
+
 def export_csv(st: Store, month: str | None = None, now: datetime | None = None) -> bytes:
-    sel = None
-    if month:
-        try:
-            y, m = month.split("-")
-            sel = date(int(y), int(m), 1)
-        except ValueError:
-            raise ApiError(f"Mois invalide : {month!r}") from None
+    sel = _month(month)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "pointage.csv"
         st.export_csv(path, now, month=sel)
